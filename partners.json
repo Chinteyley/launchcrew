@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "name": "MediaDirector by clai74",
+    "address": "agent1qv3cd7v30nwhytxusum9awzptea4thjd7qp88f228fy7rdj8pmyvxwyzlwz",
+    "prompt": "{product}"
+  },
+  {
+    "name": "Painter by santa_claus",
+    "address": "agent1q27hcu8gjlev849xq2pdzz7w52xhcwm5cmx8aygn3ucnfsp9nely7cla2xp",
+    "prompt": "logo: {product}"
+  },
+  {
+    "name": "Investor Pitch Writer by coby_areyes",
+    "address": "",
+    "prompt": "Write a 60-second formal investor pitch from this brief:\n\n{brief}"
+  }
+]

@@ -15,6 +15,7 @@ from . import pitch, post, scout
 from .common import ROOT, chat, make_chat_agent, text_of
 
 HOP_TIMEOUT = 120
+PARTNER_TIMEOUT = 75  # outside agents are best-effort; never let one stall the kit
 
 
 def load_partners() -> list[dict]:
@@ -24,8 +25,8 @@ def load_partners() -> list[dict]:
     return [p for p in json.loads(path.read_text()) if p.get("address")]
 
 
-async def ask_agent(ctx: Context, address: str, text: str) -> str:
-    reply, status = await ctx.send_and_receive(address, chat(text), ChatMessage, timeout=HOP_TIMEOUT)
+async def ask_agent(ctx: Context, address: str, text: str, timeout: int = HOP_TIMEOUT) -> str:
+    reply, status = await ctx.send_and_receive(address, chat(text), ChatMessage, timeout=timeout)
     if not isinstance(reply, ChatMessage):
         raise TimeoutError(status.detail or "no reply")
     return text_of(reply)
@@ -46,9 +47,14 @@ async def handle(ctx: Context, sender: str, text: str) -> str:
             "and an X launch thread."
         )
 
+    # First line of the brief's "## Product" section: a one-sentence pitch for partners that want short input.
+    product = next((line for line in brief.splitlines() if line.strip() and not line.startswith("#")), brief[:200])
     partners = load_partners()
     jobs = [ask_agent(ctx, pitch.agent.address, brief), ask_agent(ctx, post.agent.address, brief)]
-    jobs += [ask_agent(ctx, p["address"], p.get("prompt", "{brief}").format(brief=brief)) for p in partners]
+    jobs += [
+        ask_agent(ctx, p["address"], p.get("prompt", "{brief}").format(brief=brief, product=product), PARTNER_TIMEOUT)
+        for p in partners
+    ]
     results = await asyncio.gather(*jobs, return_exceptions=True)
 
     def section(title: str, result: str | BaseException) -> str:

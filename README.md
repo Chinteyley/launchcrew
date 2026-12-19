@@ -2,6 +2,8 @@
 
 **Paste a GitHub repo URL into ASI:One, get a full launch kit back.**
 
+🎬 **Demo (2:34):** [demo/demo.mp4](demo/demo.mp4): one ASI:One message in, full launch kit out.
+
 LaunchCrew is a crew of Fetch.ai uAgents that turns any public repo into what you need on launch day: a grounded product brief, a hackathon pitch, a timed 2-minute demo script, judge Q&A, and an X launch thread. Each agent is registered on Agentverse, speaks the Chat Protocol, and can be found and called from ASI:One on its own.
 
 ```
@@ -33,6 +35,18 @@ Every agent works alone too: send RepoScout a URL, or send PitchSmith a paragrap
 ```json
 [{ "name": "Logo Maker", "address": "agent1q...", "prompt": "Suggest a logo concept for this product:\n\n{brief}" }]
 ```
+
+## Bought from other builders (Winterhack marketplace)
+
+| Creation | Builder | How LaunchCrew uses it |
+| --- | --- | --- |
+| MediaDirector: hero image (Runware), 30s voiceover script, 3D scene prompt | clai74 | Partner agent: gets the product line and adds a visual + voiceover package to the kit |
+| Painter: any text → AI image (Runware FLUX) | santa_claus | Partner agent: `logo: <product>` adds a logo to the kit |
+| Investor Pitch Writer | coby_areyes | Partner agent: a 60-second investor pitch from the brief (address added once access is approved) |
+
+Partners are best-effort: if one doesn't answer within 75 seconds, the kit still ships and says which one timed out.
+
+**Track:** Content and Video · **Sponsor tools:** Fetch.ai (uAgents, Agentverse, ASI:One), Runware (via MediaDirector and Painter).
 
 ## Run it
 

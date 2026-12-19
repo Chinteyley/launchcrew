@@ -1,6 +1,6 @@
 """Send one chat message to a LaunchCrew agent and print the reply.
 
-Usage: uv run python scripts/try_crew.py "https://github.com/fetchai/uAgents" [agent-name]
+Usage: uv run python scripts/try_crew.py "https://github.com/fetchai/uAgents" [agent-name | agent1... address]
 Requires the Bureau (`uv run python -m launchcrew.main`) to be running.
 """
 
@@ -15,7 +15,7 @@ from launchcrew.common import chat, seed_for, text_of
 
 text = sys.argv[1] if len(sys.argv) > 1 else "https://github.com/fetchai/uAgents"
 target_name = sys.argv[2] if len(sys.argv) > 2 else "launchcrew"
-target = Identity.from_seed(seed_for(target_name), 0).address
+target = target_name if target_name.startswith("agent1") else Identity.from_seed(seed_for(target_name), 0).address
 
 client = Agent(name="try-client", seed=seed_for("try-client"), port=8100, endpoint=["http://127.0.0.1:8100/submit"])
 
