@@ -24,7 +24,8 @@ from uagents_core.contrib.protocols.chat import (
 load_dotenv()
 
 ROOT = Path(__file__).resolve().parent.parent
-ASI_MODEL = os.getenv("ASI_ONE_MODEL", "asi1")
+# asi1-mini answers in seconds; asi1 can burn its whole budget on hidden reasoning and return nothing.
+ASI_MODEL = os.getenv("ASI_ONE_MODEL", "asi1-mini")
 _llm = AsyncOpenAI(
     base_url="https://api.asi1.ai/v1",
     api_key=os.getenv("ASI_ONE_API_KEY", "missing"),
@@ -34,17 +35,20 @@ _llm = AsyncOpenAI(
 Handler = Callable[[Context, str, str], Awaitable[str]]
 
 
-async def ask_llm(system: str, user: str, max_tokens: int = 1800) -> str:
-    resp = await _llm.chat.completions.create(
-        model=ASI_MODEL,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        max_tokens=max_tokens,
-        temperature=0.7,
-    )
-    return (resp.choices[0].message.content or "").strip()
+async def ask_llm(system: str, user: str, max_tokens: int = 3000) -> str:
+    for _ in range(2):  # retry once on an empty completion
+        resp = await _llm.chat.completions.create(
+            model=ASI_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            max_tokens=max_tokens,
+            temperature=0.7,
+        )
+        if text := (resp.choices[0].message.content or "").strip():
+            return text
+    raise RuntimeError("ASI:One returned an empty completion twice")
 
 
 def text_of(msg: ChatMessage) -> str:
